@@ -1,0 +1,30 @@
+ALTER TABLE DanhMuc ADD MoTa NVARCHAR(1000) NULL;
+ALTER TABLE GioHang ADD NgayTao DATETIME NULL DEFAULT GETDATE();
+ALTER TABLE SanPham ADD HinhAnh NVARCHAR(500) NULL;
+GO
+UPDATE s SET HinhAnh=(SELECT TOP 1 a.HinhAnh FROM AnhSanPham a WHERE a.MaSanPham=s.MaSanPham ORDER BY a.MacDinh DESC,a.MaHinhAnh)
+FROM SanPham s;
+ALTER TABLE ChiTietGioHang ADD DonGia DECIMAL(12,0) NOT NULL DEFAULT 0;
+GO
+UPDATE c SET DonGia=s.DonGia FROM ChiTietGioHang c JOIN BienTheSanPham b ON b.MaBienTheSP=c.MaBienTheSP JOIN SanPham s ON s.MaSanPham=b.MaSanPham;
+ALTER TABLE GiamGia ADD MaDanhMuc INT NULL, MaThuongHieu INT NULL, GiaTriGiam DECIMAL(12,0) NULL;
+ALTER TABLE NguoiDung ADD SoLanMua INT NOT NULL DEFAULT 0;
+GO
+UPDATE u SET SoLanMua=(SELECT COUNT(*) FROM DonHang d WHERE d.MaNguoiDung=u.MaNguoiDung) FROM NguoiDung u;
+ALTER TABLE KhieuNai ADD NguoiXuLy INT NULL;
+ALTER TABLE DanhGia ADD MaSanPham INT NOT NULL DEFAULT 0, TrangThai BIT NOT NULL DEFAULT 1;
+GO
+UPDATE d SET MaSanPham=b.MaSanPham FROM DanhGia d JOIN BienTheSanPham b ON b.MaBienTheSP=d.MaBienTheSP;
+CREATE TABLE BaoCaoBanHang (
+    MaBaoCao INT IDENTITY PRIMARY KEY,
+    NgayBaoCao DATE NOT NULL,
+    TongDonHang INT NULL,
+    TongDoanhThu DECIMAL(18,0) NULL,
+    SanPhamBanChay NVARCHAR(255) NULL
+);
+CREATE TABLE PhanQuyen (
+    MaVaiTro INT NOT NULL REFERENCES VaiTro(MaVaiTro),
+    TenChucNang NVARCHAR(100) NOT NULL,
+    DuocTruyCap BIT NULL DEFAULT 0,
+    PRIMARY KEY(MaVaiTro,TenChucNang)
+);
